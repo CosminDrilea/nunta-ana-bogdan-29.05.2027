@@ -7,7 +7,7 @@ const MAX_GUESTS = 6;
 const HEADERS = [
   'Nr. crt.', 'Nume și prenume', 'Data confirmării', 'Răspuns', 'Nr. persoane',
   'Meniu normal', 'Meniu vegetarian', 'Meniu vegan', 'Meniu copii',
-  'Preferințe alimentare / alergii', 'Mesaj pentru miri', 'Observații'
+  'Preferințe alimentare / alergii', 'Mesaj pentru miri', 'Cazare', 'Observații'
 ];
 
 function doGet() {
@@ -25,6 +25,21 @@ function authorizeIntegrations() {
 
 // Folosit de serverul local. Secretul nu este inclus în pagina GitHub Pages.
 function doPost(e) {
+  if (e && e.parameter && e.parameter.rsvpPayload) {
+    const requestId = e.parameter.requestId || '';
+    try {
+      const payload = JSON.parse(e.parameter.rsvpPayload);
+      return bridgeResultHtml_(requestId, processRsvp_(payload));
+    } catch (error) {
+      return bridgeResultHtml_(requestId, {
+        ok: false,
+        sheetSaved: false,
+        emailSent: false,
+        error: error.message || 'Cererea nu conține date valide.'
+      });
+    }
+  }
+
   let data;
   try {
     data = JSON.parse(e.postData.contents);
@@ -59,11 +74,12 @@ function processRsvp_(data) {
       const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_NAME);
       if (!sheet) throw new Error('Fila „' + SHEET_NAME + '” nu a fost găsită.');
       if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
+      else ensureAccommodationColumn_(sheet);
       rowNumber = sheet.getLastRow() + 1;
       const row = [
         rowNumber, safeCell(data.name.trim()), confirmedAt, data.attending ? 'Participă' : 'Nu participă', Number(data.guests),
         menuCounts.Normal, menuCounts.Vegetarian, menuCounts.Vegan, menuCounts.Copii,
-        safeCell(data.dietary || ''), safeCell(data.message || ''), ''
+        safeCell(data.dietary || ''), safeCell(data.message || ''), data.accommodation === 'yes' ? 'Da' : 'Nu', ''
       ];
       sheet.appendRow(row);
       SpreadsheetApp.flush();
@@ -93,7 +109,8 @@ function processRsvp_(data) {
       'Meniu vegan: ' + menuCounts.Vegan,
       'Meniu copii: ' + menuCounts.Copii,
       'Preferințe alimentare / alergii: ' + (data.dietary || '—'),
-      'Mesaj pentru miri: ' + (data.message || '—')
+      'Mesaj pentru miri: ' + (data.message || '—'),
+      'Cazare: ' + (data.accommodation === 'yes' ? 'Doresc cazare' : 'Nu doresc cazare')
     ].join('\n');
     MailApp.sendEmail(NOTIFICATION_EMAIL, 'Confirmare RSVP nouă — ' + data.name.trim(), emailBody);
     emailSent = true;
@@ -112,12 +129,24 @@ function validateRsvp_(data) {
   if (typeof data.name !== 'string' || data.name.trim().length < 2 || data.name.length > 120) return 'Introdu un nume valid.';
   if (!Number.isInteger(Number(data.guests)) || Number(data.guests) < 1 || Number(data.guests) > MAX_GUESTS) return 'Numărul de persoane nu este valid.';
   if (typeof data.attending !== 'boolean') return 'Alege dacă participați.';
+  if (data.accommodation !== 'yes' && data.accommodation !== 'no') return 'Alegeți dacă aveți nevoie de cazare.';
   if (typeof data.dietary !== 'string' || data.dietary.length > 500) return 'Preferințele alimentare sunt prea lungi.';
   if (typeof data.message !== 'string' || data.message.length > 1000) return 'Mesajul este prea lung.';
   if (!Array.isArray(data.menus) || data.menus.some(type => !MENU_TYPES.includes(type))) return 'Opțiunile de meniu nu sunt valide.';
   if (data.attending && data.menus.length !== Number(data.guests)) return 'Numărul meniurilor trebuie să fie egal cu numărul persoanelor.';
   if (!data.attending && data.menus.length) return 'Nu sunt necesare meniuri pentru acest răspuns.';
   return '';
+}
+
+function ensureAccommodationColumn_(sheet) {
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+  if (headers.includes('Cazare')) return;
+  const messageIndex = headers.indexOf('Mesaj pentru miri');
+  if (messageIndex < 0) throw new Error('Nu am găsit coloana „Mesaj pentru miri”.');
+  const notesIndex = headers.indexOf('Observații');
+  const insertAt = notesIndex > messageIndex ? notesIndex + 1 : messageIndex + 2;
+  sheet.insertColumnBefore(insertAt);
+  sheet.getRange(1, insertAt).setValue('Cazare');
 }
 
 function safeCell(value) {
@@ -128,4 +157,11 @@ function safeCell(value) {
 function json(value) {
   return ContentService.createTextOutput(JSON.stringify(value))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function bridgeResultHtml_(requestId, result) {
+  const message = JSON.stringify({ type: 'rsvp-result', requestId, result }).replace(/</g, '\\u003c');
+  return HtmlService.createHtmlOutput(
+    '<!doctype html><html><body><script>window.parent.postMessage(' + message + ', "https://cosmindrilea.github.io");</script></body></html>'
+  ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

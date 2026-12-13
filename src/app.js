@@ -7,6 +7,7 @@ import { initCalendar } from './calendar.js';
 import { initShare } from './share.js';
 import { showThankYou } from './thank-you.js';
 import { initGallery } from './gallery.js';
+import { initEnvelope } from './envelope.js';
 
 document.documentElement.style.setProperty('--paper', config.theme.background);
 document.documentElement.style.setProperty('--ink', config.theme.ink);
@@ -15,6 +16,7 @@ const isLocalRsvpPreview = new URLSearchParams(location.search).get('preview') =
   && ['localhost', '127.0.0.1'].includes(location.hostname);
 if (isLocalRsvpPreview) document.querySelector('[data-preview-note]')?.removeAttribute('hidden');
 renderInvitation(config);
+initEnvelope(config);
 if (config.features.gallery) initGallery();
 if (config.features.countdown) initCountdown(config.event.date);
 if (config.features.rsvp) {

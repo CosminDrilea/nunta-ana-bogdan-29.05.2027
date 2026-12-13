@@ -89,9 +89,9 @@ export function initRsvp(config, invitee = null) {
     try {
       const savedState = localStorage.getItem(isLocalSimulation ? previewLockKey : localLockKey);
       if (savedState) {
-        let emailSent = null;
-        try { emailSent = JSON.parse(savedState).emailSent ?? null; } catch {}
-        showThankYou(config, emailSent);
+        let response = null;
+        try { response = JSON.parse(savedState); } catch {}
+        showThankYou(config, response);
         return;
       }
     } catch {}
@@ -151,12 +151,13 @@ export function initRsvp(config, invitee = null) {
       return;
     }
     if (isLocalSimulation) {
-      try { localStorage.setItem(previewLockKey, 'submitted'); } catch {}
-      showThankYou(config);
+      const accommodation = new FormData(form).get('accommodation') || '';
+      try { localStorage.setItem(previewLockKey, JSON.stringify({ submitted: true, accommodation })); } catch {}
+      showThankYou(config, { accommodation });
       return;
     }
     const data = new FormData(form);
-    const payload = { clientId: config.clientId, guestToken: new URLSearchParams(location.search).get('guest') || '', name: data.get('name').trim(), guests: Number(data.get('guests')), attending: data.get('attending') === 'yes', menus: [], dietary: data.get('dietary')?.trim() || '', message: data.get('message').trim(), website: data.get('website') || '', formStartedAt };
+    const payload = { clientId: config.clientId, guestToken: new URLSearchParams(location.search).get('guest') || '', name: data.get('name').trim(), guests: Number(data.get('guests')), attending: data.get('attending') === 'yes', menus: [], dietary: data.get('dietary')?.trim() || '', message: data.get('message').trim(), accommodation: data.get('accommodation') || '', website: data.get('website') || '', formStartedAt };
     if (payload.attending && config.features.menuCounts) {
       config.rsvp.menuOptions.forEach((option, index) => {
         const quantity = Number(data.get(`menu_count_${index}`)) || 0;
@@ -175,10 +176,10 @@ export function initRsvp(config, invitee = null) {
         ? 'Confirmarea a fost trimisă. Vă mulțumim pentru răspunsul vostru.'
         : 'Răspunsul a fost înregistrat, dar notificarea către miri nu a putut fi trimisă.';
       if (config.features.personalizedLinks) {
-        showThankYou(config, emailSent);
+        showThankYou(config, { emailSent, accommodation: payload.accommodation });
       } else {
-        try { localStorage.setItem(localLockKey, JSON.stringify({ submitted: true, emailSent })); } catch {}
-        showThankYou(config, emailSent);
+        try { localStorage.setItem(localLockKey, JSON.stringify({ submitted: true, emailSent, accommodation: payload.accommodation })); } catch {}
+        showThankYou(config, { emailSent, accommodation: payload.accommodation });
       }
     } catch (error) {
       status.textContent = error instanceof TypeError

@@ -16,4 +16,6 @@ Cheia locală `WEBHOOK_SECRET` este folosită doar de serverul local. Pagina Git
 
 ## Coloanele foii
 
-Nr. crt. · Nume și prenume · Data confirmării · Răspuns · Nr. persoane · Meniu normal · Meniu vegetarian · Meniu vegan · Meniu copii · Preferințe alimentare / alergii · Mesaj pentru miri · Observații.
+Nr. crt. · Nume și prenume · Data confirmării · Răspuns · Nr. persoane · Meniu normal · Meniu vegetarian · Meniu vegan · Meniu copii · Preferințe alimentare / alergii · Mesaj pentru miri · Cazare · Observații.
+
+La prima confirmare după această actualizare, scriptul inserează automat coloana **Cazare** imediat după **Mesaj pentru miri**, păstrând coloana **Observații** și datele existente.

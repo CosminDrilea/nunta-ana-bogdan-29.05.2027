@@ -3,15 +3,32 @@ const danceInviteText = config => {
   return `Vă rugăm să fiți alături de noi la dansul mirilor${time ? ` – ora ${time}` : ''}, un moment special pe care dorim să îl trăim împreună cu voi.`;
 };
 
-export function showThankYou(config, emailSent = null) {
+export function showThankYou(config, response = null) {
   const layout = document.querySelector('.rsvp__layout');
   const panel = document.querySelector('[data-thank-you]');
   if (!layout || !panel) return;
+  if (typeof response === 'boolean') response = { emailSent: response };
+  response ||= {};
   layout.hidden = true;
   panel.hidden = false;
   const sent = document.querySelector('[data-thank-sent]');
-  if (sent && emailSent === true) sent.textContent = 'Confirmarea a fost trimisă. Vă mulțumim pentru răspunsul vostru.';
-  if (sent && emailSent === false) sent.textContent = 'Răspunsul a fost înregistrat, dar notificarea prin e-mail nu a putut fi trimisă.';
+  if (sent) sent.textContent = response.emailSent === false
+    ? 'Răspunsul a fost înregistrat, dar notificarea prin e-mail nu a putut fi trimisă.'
+    : config.rsvp.thankYouMessage;
+
+  const signoff = document.querySelector('[data-thank-signoff]');
+  if (signoff) {
+    signoff.textContent = config.rsvp.thankYouSignoff || '';
+    signoff.hidden = !signoff.textContent;
+  }
+
+  const accommodation = document.querySelector('[data-thank-accommodation]');
+  if (accommodation && response.accommodation) {
+    accommodation.textContent = response.accommodation === 'yes'
+      ? 'Am notat că aveți nevoie de cazare. Revenim cu detaliile mai aproape de nuntă. 🤍'
+      : 'Am notat că nu aveți nevoie de cazare. 🤍';
+    accommodation.hidden = false;
+  }
 
   const deadline = document.querySelector('[data-thank-deadline]');
   const deadlineText = config.event.rsvpDeadline?.trim();

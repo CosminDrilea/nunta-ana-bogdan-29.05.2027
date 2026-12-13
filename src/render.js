@@ -1,5 +1,6 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const text = (selector, value) => { const node = $(selector); if (node && value != null) node.textContent = value; };
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const fontStacks = {
   'DM Sans': "'DM Sans', Arial, sans-serif",
   'Montserrat': "'Montserrat', Arial, sans-serif",
@@ -12,6 +13,8 @@ const fontStacks = {
 export function renderInvitation(c) {
   document.title = c.event.pageTitle;
   text('[data-couple-names]', `${c.couple.firstNameA} & ${c.couple.firstNameB}`);
+  text('[data-envelope-names]', `${c.couple.firstNameA} & ${c.couple.firstNameB}`);
+  text('[data-envelope-date]', c.event.dateLabel?.toUpperCase());
   document.querySelectorAll('[data-couple-initials]').forEach(node => {
     const separator = document.createElement('span');
     separator.textContent = '·';
@@ -74,6 +77,10 @@ export function renderInvitation(c) {
     const sectionId = section.dataset.section;
     const background = c.theme.sectionBackgrounds?.[sectionId];
     if (background) section.style.backgroundColor = background;
+    const previousSection = section.previousElementSibling?.dataset.section;
+    const nextSection = section.nextElementSibling?.dataset.section;
+    section.style.setProperty('--section-fade-from', c.theme.sectionBackgrounds?.[previousSection] || c.theme.background);
+    section.style.setProperty('--section-fade-to', c.theme.sectionBackgrounds?.[nextSection] || c.theme.background);
     const image = c.theme.sectionImages?.[sectionId];
     if (image) {
       section.style.setProperty('--section-image', `url("${String(image).replaceAll('"', '\\"')}")`);
@@ -84,10 +91,14 @@ export function renderInvitation(c) {
     if (!c.features[sectionId]) section.hidden = true;
   });
   const events = $('[data-events]');
-  events.innerHTML = c.events.map((event, index) => `<article class="event"><span class="event__number">0${index + 1}</span><span class="event__time">${event.time}</span><div><h3>${event.title}</h3><p>${event.venue}</p><small>${event.address}</small></div>${c.features.maps && event.mapUrl ? `<a class="map-link" href="${event.mapUrl}" target="_blank" rel="noreferrer">Deschide harta ↗</a>` : ''}</article>`).join('');
+  events.innerHTML = c.events.map((event, index) => `<article class="event"><span class="event__number">0${index + 1}</span><span class="event__time">${escapeHtml(event.time)}</span><div><h3>${escapeHtml(event.title)}</h3><p>${escapeHtml(event.venue)}</p><small>${escapeHtml(event.address)}</small></div>${c.features.maps && event.mapUrl ? `<a class="map-link" href="${escapeHtml(event.mapUrl)}" target="_blank" rel="noreferrer" aria-label="Deschide locația pe hartă: ${escapeHtml(event.title)}">Deschide harta ↗</a>` : ''}</article>`).join('');
   const gallery = $('[data-gallery]');
   if (gallery && c.features.gallery) gallery.innerHTML = c.gallery.map((src, i) => `<figure class="gallery__item gallery__item--${i + 1}"><button class="gallery__zoom" type="button" aria-label="Mărește fotografia ${i + 1}"><img src="${src}" alt="Fotografie ${i + 1} cu mirii" loading="lazy" /></button></figure>`).join('');
   if (!c.features.menuCounts) $('[data-menu-fields]')?.remove();
   if (!c.features.menuCounts) document.querySelector('[name="attending"]')?.closest('.form-row')?.classList.add('form-row--single');
   if (!c.features.dietaryNeeds) $('[data-dietary-field]')?.remove();
+  if (!c.features.accommodationRequest) {
+    $('[data-accommodation-field]')?.remove();
+    $('[data-copy="details.accommodation"]')?.closest('article')?.remove();
+  }
 }
