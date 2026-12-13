@@ -6,11 +6,9 @@ export function initEnvelope(config) {
   const names = `${config.couple.firstNameA} și ${config.couple.firstNameB}`;
   envelope.setAttribute('aria-label', `Deschide invitația pentru ${names}`);
   const isLocalPreview = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
-  const storageKey = `invitation-envelope-opened-${config.clientId}`;
   if (!isLocalPreview) {
-    try {
-      if (localStorage.getItem(storageKey) === 'yes') return;
-    } catch { /* The envelope can still open when storage is unavailable. */ }
+    try { if (localStorage.getItem(`invitation-rsvp:${config.clientId}`)) return; }
+    catch { /* The envelope can still open when storage is unavailable. */ }
   }
 
   window.scrollTo(0, 0);
@@ -21,9 +19,6 @@ export function initEnvelope(config) {
   envelope.addEventListener('click', () => {
     envelope.disabled = true;
     opening.classList.add('is-opening');
-    if (!isLocalPreview) {
-      try { localStorage.setItem(storageKey, 'yes'); } catch { /* The invitation still opens without storage. */ }
-    }
     const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 5550;
     window.setTimeout(() => {
       opening.hidden = true;
