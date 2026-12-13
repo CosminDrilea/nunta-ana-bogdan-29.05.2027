@@ -325,3 +325,95 @@ body.envelope-is-closed { overflow: hidden; }
 }
 .envelope-card__seal { bottom: 2px; }
 .form-honeypot{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.rsvp-complete .envelope-opening{display:none!important}
+
+/* Clear calendar action and layouts that adapt to narrow, tall, and wide screens. */
+.calendar-link {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  margin: 12px 0 0;
+  padding: 15px 20px;
+  border: 1px solid #626b46;
+  border-radius: 3px;
+  background: #737b55;
+  box-shadow: 0 5px 14px rgba(58,67,39,.17);
+  color: #fff;
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-align: center;
+  text-transform: uppercase;
+  transition: background .2s,transform .2s,box-shadow .2s;
+}
+.calendar-link::before { content: "▦"; font-size: 1.2rem; line-height: 1; }
+.calendar-link::after { content: "↗"; font-size: 1rem; }
+.calendar-link:hover { background: #596342; color: #fff; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(58,67,39,.22); }
+.calendar-link:focus-visible { outline: 3px solid #303a23; outline-offset: 3px; }
+
+html { overflow-x: clip; }
+body { min-width: 320px; overflow-x: clip; }
+img,svg { max-width: 100%; }
+.section { padding-inline: clamp(22px,9.5vw,156px); }
+.hero__content { max-width: 1240px; }
+.events,.details__content { min-width: 0; }
+.event > div { min-width: 0; overflow-wrap: anywhere; }
+.event .map-link { min-height: 44px; display: inline-flex; align-items: center; }
+.gallery__viewport { min-width: 0; }
+.rsvp__layout { min-width: 0; }
+
+@media (max-width: 850px) {
+  .calendar-link { grid-column: 1 / -1; justify-self: center; width: min(100%,520px); margin-top: 18px; }
+  .schedule__heading,.events { width: 100%; }
+  .events { margin-top: 0; }
+  .rsvp__layout { width: 100%; margin-right: 0; }
+  .gallery__grid { width: 100%; }
+}
+
+@media (max-width: 580px) {
+  .calendar-link { width: 100%; min-height: 60px; padding: 16px; font-size: .78rem; }
+  .section { padding-inline: clamp(20px,7vw,34px); }
+  .hero { height: min(94svh,900px); min-height: 560px; }
+  .hero h1 { font-size: clamp(2.55rem,13vw,5.1rem); overflow-wrap: anywhere; }
+  .topbar { gap: 12px; }
+  .topbar__actions { min-width: 0; }
+  .topbar__link,.topbar__share { white-space: normal; text-align: right; }
+  .intro h2,.schedule h2,.countdown h2,.rsvp h2,.gift h2 { font-size: clamp(2.45rem,11.5vw,3.45rem); }
+  .event { grid-template-columns: 27px 48px minmax(0,1fr); }
+  .event h3,.event p,.event small { overflow-wrap: anywhere; }
+  .event .map-link { grid-column: 3; justify-self: start; min-height: 44px; padding: 8px 0; }
+  .details__content h2 { font-size: clamp(2.5rem,11vw,3.4rem); }
+  .rsvp-form,.rsvp-form label,.form-row label { min-width: 0; }
+  .form-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .footer p[data-footer],.footer .copyright { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 380px) {
+  .section-label { font-size: .48rem; letter-spacing: .12em; }
+  .event { grid-template-columns: 22px 43px minmax(0,1fr); gap: 8px; }
+  .event__number,.event__time { font-size: .6rem; }
+  .event h3 { font-size: 1rem; }
+  .topbar { padding-inline: 5vw; }
+  .topbar__link { font-size: .48rem; }
+  .hero h1 { font-size: clamp(2.35rem,12vw,3rem); }
+  .form-row { grid-template-columns: 1fr; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero { height: 100svh; min-height: 440px; }
+  .hero__content { top: 52%; }
+  .round-link { margin-top: 24px; }
+  .envelope-opening { overflow-y: auto; align-items: start; }
+  .envelope-opening__content { gap: 10px; }
+  .envelope-card { width: min(60vw,430px); }
+  .envelope-card__names { font-size: clamp(1.7rem,5vw,2.8rem); }
+}
+.gift__mark { display: none !important; }
+.calendar-link { min-height: 0; gap: 10px; margin-top: 12px; padding: 14px 18px; font-size: .66rem; }
+.calendar-link::after { content: none; }
+@media (max-width: 850px) { .calendar-link { width: auto; justify-self: start; margin-top: 12px; } }
+@media (max-width: 580px) { .calendar-link { width: auto; min-height: 0; justify-self: start; padding: 14px 18px; font-size: .66rem; } }
