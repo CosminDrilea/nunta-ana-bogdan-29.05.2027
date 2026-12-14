@@ -417,3 +417,5 @@ img,svg { max-width: 100%; }
 .calendar-link::after { content: none; }
 @media (max-width: 850px) { .calendar-link { width: auto; justify-self: start; margin-top: 12px; } }
 @media (max-width: 580px) { .calendar-link { width: auto; min-height: 0; justify-self: start; padding: 14px 18px; font-size: .66rem; } }
+.envelope-card__names::first-letter { color: #737b55; font: 400 1.3em/.82 'Great Vibes',cursive; vertical-align: -.04em; }
+.hero h1::first-letter { color: #e2baa4; font: 400 1.12em/.9 'Great Vibes',cursive; letter-spacing: 0; vertical-align: -.02em; }

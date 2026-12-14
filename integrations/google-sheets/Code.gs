@@ -75,7 +75,8 @@ function processRsvp_(data) {
       if (!sheet) throw new Error('Fila „' + SHEET_NAME + '” nu a fost găsită.');
       if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
       else ensureAccommodationColumn_(sheet);
-      rowNumber = sheet.getLastRow() + 1;
+      const sheetRow = sheet.getLastRow() + 1;
+      rowNumber = sheetRow - 1;
       const row = [
         rowNumber, safeCell(data.name.trim()), confirmedAt, data.attending ? 'Participă' : 'Nu participă', Number(data.guests),
         menuCounts.Normal, menuCounts.Vegetarian, menuCounts.Vegan, menuCounts.Copii,
@@ -83,7 +84,7 @@ function processRsvp_(data) {
       ];
       sheet.appendRow(row);
       SpreadsheetApp.flush();
-      const savedRow = sheet.getRange(rowNumber, 1, 1, row.length).getValues()[0];
+      const savedRow = sheet.getRange(sheetRow, 1, 1, row.length).getValues()[0];
       if (savedRow[0] !== rowNumber || savedRow[1] !== safeCell(data.name.trim()) || savedRow[2] !== confirmedAt) {
         throw new Error('Google Sheets nu a confirmat salvarea rândului.');
       }
