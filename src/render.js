@@ -1,6 +1,21 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const text = (selector, value) => { const node = $(selector); if (node && value != null) node.textContent = value; };
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const renderCoupleNames = (node, firstName, secondName, italicAmpersand = false) => {
+  if (!node) return;
+  const initial = document.createElement('span');
+  initial.className = 'name-initial';
+  initial.textContent = firstName.slice(0, 1);
+  node.replaceChildren(initial, document.createTextNode(`${firstName.slice(1)} `));
+  if (italicAmpersand) {
+    const ampersand = document.createElement('i');
+    ampersand.textContent = '&';
+    node.append(ampersand);
+    node.append(document.createTextNode(` ${secondName}`));
+  } else {
+    node.append(document.createTextNode(`& ${secondName}`));
+  }
+};
 const fontStacks = {
   'DM Sans': "'DM Sans', Arial, sans-serif",
   'Montserrat': "'Montserrat', Arial, sans-serif",
@@ -12,8 +27,8 @@ const fontStacks = {
 };
 export function renderInvitation(c) {
   document.title = c.event.pageTitle;
-  text('[data-couple-names]', `${c.couple.firstNameA} & ${c.couple.firstNameB}`);
-  text('[data-envelope-names]', `${c.couple.firstNameA} & ${c.couple.firstNameB}`);
+  renderCoupleNames($('[data-couple-names]'), c.couple.firstNameA, c.couple.firstNameB, true);
+  renderCoupleNames($('[data-envelope-names]'), c.couple.firstNameA, c.couple.firstNameB);
   text('[data-envelope-date]', c.event.dateLabel?.toUpperCase());
   document.querySelectorAll('[data-couple-initials]').forEach(node => {
     const separator = document.createElement('span');
