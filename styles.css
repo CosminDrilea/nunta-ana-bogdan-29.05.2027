@@ -198,7 +198,7 @@
 
 /* Ana-Maria & Bogdan: retain the single-line layout and use a calligraphic name style. */
 .hero h1{font-family:'Great Vibes',cursive;font-size:clamp(3.2rem,9.5vw,7.8rem);font-weight:400;letter-spacing:0;line-height:1;white-space:nowrap}
-.hero h1 i{font-family:inherit;font-size:.75em;color:#f0d8c8}
+.hero h1 i{font-family:inherit;font-size:.75em;color:inherit}
 @media(max-width:580px){.hero h1{font-size:clamp(2.35rem,10.5vw,4.35rem)}}
 
 /* A quiet olive leaf shower continues behind the invitation. */
@@ -423,17 +423,32 @@ img,svg { max-width: 100%; }
 /* Keep the couple's full names visible on narrow phone screens. */
 @media (max-width: 580px) {
   .hero__content { width: 98%; }
-  .hero__content { top: 43%; }
+  .hero__content { top: 40%; }
   .hero h1 {
     width: 100%;
     font-size: clamp(1.45rem, 8vw, 2.8rem);
     letter-spacing: -.025em;
   }
+  .hero h1 i { margin-inline: .16em; }
   .hero .eyebrow {
     color: #fffaf2;
     font-size: .7rem;
     font-weight: 700;
     letter-spacing: .22em;
-    text-shadow: 0 2px 8px rgba(25,27,23,.78), 0 0 18px rgba(25,27,23,.38);
+    padding: 8px 12px;
+    border: 1px solid rgba(255,255,255,.36);
+    border-radius: 2px;
+    background: rgba(42,48,35,.48);
+    box-shadow: 0 4px 14px rgba(20,23,18,.2);
+  }
+  .hero__date {
+    display: inline-block;
+    padding: 8px 12px;
+    border: 1px solid rgba(255,255,255,.36);
+    border-radius: 2px;
+    background: rgba(42,48,35,.48);
+    box-shadow: 0 4px 14px rgba(20,23,18,.2);
+    color: #fffaf2;
+    text-shadow: 0 1px 5px rgba(25,27,23,.42);
   }
 }
