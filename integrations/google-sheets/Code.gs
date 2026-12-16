@@ -80,7 +80,7 @@ function processRsvp_(data) {
       const row = [
         rowNumber, safeCell(data.name.trim()), confirmedAt, data.attending ? 'Participă' : 'Nu participă', Number(data.guests),
         menuCounts.Normal, menuCounts.Vegetarian, menuCounts.Vegan, menuCounts.Copii,
-        safeCell(data.dietary || ''), safeCell(data.message || ''), data.accommodation === 'yes' ? 'Da' : 'Nu', ''
+        safeCell(data.dietary || ''), safeCell(data.message || ''), !data.attending ? '' : data.accommodation === 'yes' ? 'Da' : 'Nu', ''
       ];
       sheet.appendRow(row);
       SpreadsheetApp.flush();
@@ -111,7 +111,7 @@ function processRsvp_(data) {
       'Meniu copii: ' + menuCounts.Copii,
       'Preferințe alimentare / alergii: ' + (data.dietary || '—'),
       'Mesaj pentru miri: ' + (data.message || '—'),
-      'Cazare: ' + (data.accommodation === 'yes' ? 'Doresc cazare' : 'Nu doresc cazare')
+      'Cazare: ' + (!data.attending ? '—' : data.accommodation === 'yes' ? 'Doresc cazare' : 'Nu doresc cazare')
     ].join('\n');
     MailApp.sendEmail(NOTIFICATION_EMAIL, 'Confirmare RSVP nouă — ' + data.name.trim(), emailBody);
     emailSent = true;
@@ -128,9 +128,9 @@ function validateRsvp_(data) {
   const elapsed = Date.now() - Number(data.formStartedAt);
   if (!Number.isFinite(elapsed) || elapsed < 1500 || elapsed > 3600000) return 'Formularul a expirat. Reîncarcă invitația și încearcă din nou.';
   if (typeof data.name !== 'string' || data.name.trim().length < 2 || data.name.length > 120) return 'Introdu un nume valid.';
-  if (!Number.isInteger(Number(data.guests)) || Number(data.guests) < 1 || Number(data.guests) > MAX_GUESTS) return 'Numărul de persoane nu este valid.';
   if (typeof data.attending !== 'boolean') return 'Alege dacă participați.';
-  if (data.accommodation !== 'yes' && data.accommodation !== 'no') return 'Alegeți dacă aveți nevoie de cazare.';
+  if (!Number.isInteger(Number(data.guests)) || (data.attending ? Number(data.guests) < 1 || Number(data.guests) > MAX_GUESTS : Number(data.guests) !== 0)) return 'Numărul de persoane nu este valid.';
+  if (data.attending && data.accommodation !== 'yes' && data.accommodation !== 'no') return 'Alegeți dacă aveți nevoie de cazare.';
   if (typeof data.dietary !== 'string' || data.dietary.length > 500) return 'Preferințele alimentare sunt prea lungi.';
   if (typeof data.message !== 'string' || data.message.length > 1000) return 'Mesajul este prea lung.';
   if (!Array.isArray(data.menus) || data.menus.some(type => !MENU_TYPES.includes(type))) return 'Opțiunile de meniu nu sunt valide.';

@@ -171,7 +171,7 @@ export function initRsvp(config, invitee = null) {
     }
     const data = new FormData(form);
     const attending = data.get('attending') === 'yes';
-    const payload = { clientId: config.clientId, guestToken: new URLSearchParams(location.search).get('guest') || '', name: data.get('name').trim(), guests: attending ? Number(data.get('guests')) : 1, attending, menus: [], dietary: data.get('dietary')?.trim() || '', message: data.get('message').trim(), accommodation: data.get('accommodation') || '', website: data.get('website') || '', formStartedAt };
+    const payload = { clientId: config.clientId, guestToken: new URLSearchParams(location.search).get('guest') || '', name: data.get('name').trim(), guests: attending ? Number(data.get('guests')) : 0, attending, menus: [], dietary: data.get('dietary')?.trim() || '', message: data.get('message').trim(), accommodation: data.get('accommodation') || '', website: data.get('website') || '', formStartedAt };
     if (payload.attending && config.features.menuCounts) {
       config.rsvp.menuOptions.forEach((option, index) => {
         const quantity = Number(data.get(`menu_count_${index}`)) || 0;

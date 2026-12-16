@@ -65,8 +65,8 @@ const server = createServer(async (req, res) => {
         }
         if (typeof body.name !== 'string' || body.name.trim().length < 2 || body.name.length > 120) throw new Error('Introdu un nume valid.');
         if (!client.features.rsvp) throw new Error('Confirmarea RSVP nu este activă pentru această invitație.');
-        if (!Number.isInteger(body.guests) || body.guests < 1 || body.guests > client.rsvp.maxGuests) throw new Error('Numărul de persoane nu este valid.');
         if (typeof body.attending !== 'boolean') throw new Error('Alege dacă participi.');
+        if (!Number.isInteger(body.guests) || (body.attending ? body.guests < 1 || body.guests > client.rsvp.maxGuests : body.guests !== 0)) throw new Error('Numărul de persoane nu este valid.');
         if (typeof body.message !== 'string' || body.message.length > 1000) throw new Error('Mesajul este prea lung.');
         if (typeof body.dietary !== 'string' || body.dietary.length > 500) throw new Error('Preferințele alimentare sunt prea lungi.');
         if (!client.features.dietaryNeeds && body.dietary) throw new Error('Preferințele alimentare nu sunt activate pentru această invitație.');
