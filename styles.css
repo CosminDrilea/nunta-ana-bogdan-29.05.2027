@@ -422,10 +422,10 @@ img,svg { max-width: 100%; }
 
 /* Keep the couple's full names visible on narrow phone screens. */
 @media (max-width: 580px) {
-  .hero__content { width: 96%; }
+  .hero__content { width: 98%; }
   .hero h1 {
     width: 100%;
-    font-size: clamp(1.45rem, 7.6vw, 2.8rem);
+    font-size: clamp(1.45rem, 8vw, 2.8rem);
     letter-spacing: -.025em;
   }
 }
