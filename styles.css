@@ -430,25 +430,16 @@ img,svg { max-width: 100%; }
     letter-spacing: -.025em;
   }
   .hero h1 i { margin-inline: .16em; }
-  .hero .eyebrow {
-    color: #fffaf2;
-    font-size: .7rem;
-    font-weight: 700;
-    letter-spacing: .22em;
-    padding: 8px 12px;
-    border: 1px solid rgba(255,255,255,.36);
-    border-radius: 2px;
-    background: rgba(42,48,35,.48);
-    box-shadow: 0 4px 14px rgba(20,23,18,.2);
-  }
-  .hero__date {
-    display: inline-block;
-    padding: 8px 12px;
-    border: 1px solid rgba(255,255,255,.36);
-    border-radius: 2px;
-    background: rgba(42,48,35,.48);
-    box-shadow: 0 4px 14px rgba(20,23,18,.2);
-    color: #fffaf2;
-    text-shadow: 0 1px 5px rgba(25,27,23,.42);
-  }
+}
+
+.hero .eyebrow {
+  color: #fffaf2;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-shadow: 0 2px 8px rgba(25,27,23,.78), 0 0 18px rgba(25,27,23,.38);
+}
+.hero .hero__date {
+  color: #fffaf2;
+  text-shadow: 0 2px 8px rgba(25,27,23,.72), 0 0 18px rgba(25,27,23,.34);
 }
