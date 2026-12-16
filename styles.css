@@ -419,3 +419,13 @@ img,svg { max-width: 100%; }
 @media (max-width: 580px) { .calendar-link { width: auto; min-height: 0; justify-self: start; padding: 14px 18px; font-size: .66rem; } }
 .envelope-card__names::first-letter { color: inherit; font: 400 1.3em/.82 'Pinyon Script',cursive; vertical-align: -.04em; }
 .hero h1::first-letter { color: inherit; font: 400 1.2em/.9 'Pinyon Script',cursive; letter-spacing: 0; vertical-align: -.02em; }
+
+/* Keep the couple's full names visible on narrow phone screens. */
+@media (max-width: 580px) {
+  .hero__content { width: 96%; }
+  .hero h1 {
+    width: 100%;
+    font-size: clamp(1.45rem, 7.6vw, 2.8rem);
+    letter-spacing: -.025em;
+  }
+}
