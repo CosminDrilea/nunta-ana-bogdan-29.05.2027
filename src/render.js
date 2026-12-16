@@ -106,7 +106,7 @@ export function renderInvitation(c) {
     if (!c.features[sectionId]) section.hidden = true;
   });
   const events = $('[data-events]');
-  events.innerHTML = c.events.map((event, index) => `<article class="event"><span class="event__number">0${index + 1}</span><span class="event__time">${escapeHtml(event.time)}</span><div><h3>${escapeHtml(event.title)}</h3><p>${escapeHtml(event.venue)}</p><small>${escapeHtml(event.address)}</small></div>${c.features.maps && event.mapUrl ? `<a class="map-link" href="${escapeHtml(event.mapUrl)}" target="_blank" rel="noreferrer" aria-label="Deschide locația pe hartă: ${escapeHtml(event.title)}">Deschide harta ↗</a>` : ''}</article>`).join('');
+  events.innerHTML = c.events.map((event, index) => `<article class="event"><span class="event__number">0${index + 1}</span><span class="event__time">${escapeHtml(event.time)}</span><div><h3>${escapeHtml(event.title)}</h3><p>${escapeHtml(event.venue)}</p><small>${escapeHtml(event.address)}</small></div>${c.features.maps && event.mapUrl ? `<a class="map-link" href="${escapeHtml(event.mapUrl)}" target="_blank" rel="noreferrer" aria-label="Deschide locația pe hartă: ${escapeHtml(event.title)}">Deschide harta</a>` : ''}</article>`).join('');
   const gallery = $('[data-gallery]');
   if (gallery && c.features.gallery) gallery.innerHTML = c.gallery.map((src, i) => `<figure class="gallery__item gallery__item--${i + 1}"><button class="gallery__zoom" type="button" aria-label="Mărește fotografia ${i + 1}"><img src="${src}" alt="Fotografie ${i + 1} cu mirii" loading="lazy" /></button></figure>`).join('');
   if (!c.features.menuCounts) $('[data-menu-fields]')?.remove();

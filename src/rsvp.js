@@ -1,4 +1,4 @@
-import { showThankYou } from './thank-you.js';
+import { showThankYou, revealThankYou } from './thank-you.js';
 
 const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
@@ -105,6 +105,19 @@ export function initRsvp(config, invitee = null) {
   }
   const drawMenus = () => {
     const attending = form.elements.attending.value === 'yes';
+    const accommodation = form.querySelector('[data-accommodation-field]');
+    const dietary = form.querySelector('[data-dietary-field]');
+    const countLabel = count.closest('label');
+    if (countLabel) countLabel.hidden = !attending;
+    count.disabled = !attending;
+    if (accommodation) {
+      accommodation.hidden = !attending;
+      accommodation.querySelectorAll('input').forEach(input => { input.disabled = !attending; });
+    }
+    if (dietary) {
+      dietary.hidden = !attending;
+      dietary.querySelectorAll('textarea,input').forEach(input => { input.disabled = !attending; });
+    }
     menus.hidden = !attending || !config.features.menuCounts;
     if (!attending || !config.features.menuCounts) { menus.innerHTML = ''; return; }
     const guestCount = Number(count.value);
@@ -153,11 +166,12 @@ export function initRsvp(config, invitee = null) {
     if (isLocalSimulation) {
       const accommodation = new FormData(form).get('accommodation') || '';
       try { localStorage.setItem(previewLockKey, JSON.stringify({ submitted: true, accommodation })); } catch {}
-      showThankYou(config, { accommodation });
+      revealThankYou(config, { accommodation });
       return;
     }
     const data = new FormData(form);
-    const payload = { clientId: config.clientId, guestToken: new URLSearchParams(location.search).get('guest') || '', name: data.get('name').trim(), guests: Number(data.get('guests')), attending: data.get('attending') === 'yes', menus: [], dietary: data.get('dietary')?.trim() || '', message: data.get('message').trim(), accommodation: data.get('accommodation') || '', website: data.get('website') || '', formStartedAt };
+    const attending = data.get('attending') === 'yes';
+    const payload = { clientId: config.clientId, guestToken: new URLSearchParams(location.search).get('guest') || '', name: data.get('name').trim(), guests: attending ? Number(data.get('guests')) : 1, attending, menus: [], dietary: data.get('dietary')?.trim() || '', message: data.get('message').trim(), accommodation: data.get('accommodation') || '', website: data.get('website') || '', formStartedAt };
     if (payload.attending && config.features.menuCounts) {
       config.rsvp.menuOptions.forEach((option, index) => {
         const quantity = Number(data.get(`menu_count_${index}`)) || 0;
@@ -176,10 +190,10 @@ export function initRsvp(config, invitee = null) {
         ? 'Confirmarea a fost trimisă. Vă mulțumim pentru răspunsul vostru.'
         : 'Răspunsul a fost înregistrat, dar notificarea către miri nu a putut fi trimisă.';
       if (config.features.personalizedLinks) {
-        showThankYou(config, { emailSent, accommodation: payload.accommodation });
+        revealThankYou(config, { emailSent, accommodation: payload.accommodation });
       } else {
         try { localStorage.setItem(localLockKey, JSON.stringify({ submitted: true, emailSent, accommodation: payload.accommodation })); } catch {}
-        showThankYou(config, { emailSent, accommodation: payload.accommodation });
+        revealThankYou(config, { emailSent, accommodation: payload.accommodation });
       }
     } catch (error) {
       status.textContent = error instanceof TypeError

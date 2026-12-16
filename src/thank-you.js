@@ -43,3 +43,14 @@ export function showThankYou(config, response = null) {
     dance.hidden = !config.features.gift;
   }
 }
+
+export function revealThankYou(config, response) {
+  showThankYou(config, response);
+  const panel = document.querySelector('[data-thank-you]');
+  if (!panel) return;
+  panel.setAttribute('tabindex', '-1');
+  requestAnimationFrame(() => {
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
+  });
+}
