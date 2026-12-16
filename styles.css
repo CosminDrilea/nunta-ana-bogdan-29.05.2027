@@ -423,9 +423,17 @@ img,svg { max-width: 100%; }
 /* Keep the couple's full names visible on narrow phone screens. */
 @media (max-width: 580px) {
   .hero__content { width: 98%; }
+  .hero__content { top: 43%; }
   .hero h1 {
     width: 100%;
     font-size: clamp(1.45rem, 8vw, 2.8rem);
     letter-spacing: -.025em;
+  }
+  .hero .eyebrow {
+    color: #fffaf2;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-shadow: 0 2px 8px rgba(25,27,23,.78), 0 0 18px rgba(25,27,23,.38);
   }
 }
